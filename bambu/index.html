@@ -96,6 +96,11 @@
       body.edit-mode .card:hover .remove-btn, body.edit-mode .card:focus-within .remove-btn { opacity: 1; pointer-events: auto; }
       .empty { font-size: 13px; color: var(--muted); padding: 4px 0; list-style: none; grid-column: 1 / -1; }
 
+      /* Category sub-headers inside Have / Intend to buy */
+      .cat-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+      .groups > .cat-label:first-child { margin-top: 2px; }
+      .inv-table tr.t-cat td { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding: 14px 8px 2px 0; border-bottom: none; }
+
       /* Single divider line between Have and Intend to buy */
       .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; }
       .divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--hairline); }
@@ -156,8 +161,7 @@
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       @media (max-width: 640px) { .project-thumb, .project-thumb-spacer { width: 52px; height: 52px; } }
     </style>
-  <!-- build 2026-12-29-1331 -->
-</head>
+  </head>
   <body>
     <main>
       <header class="topbar">
@@ -199,10 +203,10 @@
 
       <div id="grid-view">
         <div class="grid-label" id="have-label">Have</div>
-        <ul class="grid" id="have-grid"></ul>
+        <div class="groups" id="have-groups"></div>
 
         <div class="divider" role="separator"><span id="divider-label">Intend to buy</span></div>
-        <ul class="grid" id="buy-grid"></ul>
+        <div class="groups" id="buy-groups"></div>
       </div>
 
       <div id="table-view" hidden>
@@ -362,6 +366,32 @@
       var editMode = false;
       function money(n){ if(n===0) return '$0'; return '$'+Number(n).toFixed(2); }
 
+      var CAT_ORDER = ['PLA', 'PETG', 'TPU', 'Accessories'];
+      function categoryOf(it){
+        var n = it.name || '';
+        if (/^PLA Tough/i.test(n)) return 'PETG';
+        if (/^PETG/i.test(n)) return 'PETG';
+        if (/^TPU/i.test(n)) return 'TPU';
+        if (/^PLA/i.test(n)) return 'PLA';
+        return 'Accessories';
+      }
+      function displayInfo(it){
+        var n = it.name || '';
+        var m = n.match(/^TPU for AMS\s*—\s*(.*)$/i);
+        if (m) return { name: m[1], note: 'for AMS' };
+        var stripped = n.replace(/^(PLA|PETG|TPU)\s*/i, '');
+        if (stripped !== n) {
+          stripped = stripped.replace(/^-/, '').replace(/\s*—\s*/, ' ');
+          return { name: stripped, note: '' };
+        }
+        return { name: n, note: '' };
+      }
+      function byCategory(list){
+        return list.map(function(it, i){ return { it: it, i: i }; })
+          .sort(function(a, b){ var d = CAT_ORDER.indexOf(categoryOf(a.it)) - CAT_ORDER.indexOf(categoryOf(b.it)); return d || (a.i - b.i); })
+          .map(function(x){ return x.it; });
+      }
+
       function createCard(it){
         var li=document.createElement('li'); li.className='card';
         if(editMode){
@@ -384,8 +414,10 @@
           sw.textContent=(it.name||'?').trim().charAt(0).toUpperCase();
           inner.appendChild(sw);
         }
-        var nameEl=document.createElement('div'); nameEl.className='name'; nameEl.textContent=qtyOf(it)>1 ? it.name+' ×'+qtyOf(it) : it.name; inner.appendChild(nameEl);
+        var info=displayInfo(it);
+        var nameEl=document.createElement('div'); nameEl.className='name'; nameEl.textContent=qtyOf(it)>1 ? info.name+' ×'+qtyOf(it) : info.name; inner.appendChild(nameEl);
         var parts=[];
+        if(info.note) parts.push(info.note);
         if(it.type) parts.push(it.type);
         if(it.section==='buy' && typeof it.price==='number') parts.push(qtyOf(it)>1 ? money(it.price)+' ×'+qtyOf(it) : money(it.price));
         parts.push('≈'+(HOURS_PER_ROLL*qtyOf(it))+'h');
@@ -393,10 +425,17 @@
         li.appendChild(inner); return li;
       }
       function renderSection(id,key){
-        var grid=document.getElementById(id); grid.innerHTML='';
+        var wrap=document.getElementById(id); wrap.innerHTML='';
         var list=state.items.filter(function(i){return i.section===key;});
-        if(!list.length){ var e=document.createElement('li'); e.className='empty'; e.textContent='Nothing here yet.'; grid.appendChild(e); return list; }
-        list.forEach(function(it){ grid.appendChild(createCard(it)); });
+        if(!list.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='Nothing here yet.'; wrap.appendChild(e); return list; }
+        CAT_ORDER.forEach(function(cat){
+          var group=list.filter(function(i){return categoryOf(i)===cat;});
+          if(!group.length) return;
+          var h=document.createElement('div'); h.className='cat-label'; h.textContent=cat; wrap.appendChild(h);
+          var ul=document.createElement('ul'); ul.className='grid';
+          group.forEach(function(it){ ul.appendChild(createCard(it)); });
+          wrap.appendChild(ul);
+        });
         return list;
       }
       function renderTable(){
@@ -404,25 +443,37 @@
         if(!state.items.length){
           var tr0=document.createElement('tr'); var td0=document.createElement('td'); td0.colSpan=5; td0.textContent='Nothing here yet.'; td0.style.color='var(--muted)'; tr0.appendChild(td0); tbody.appendChild(tr0); return;
         }
-        state.items.forEach(function(it){
-          var tr=document.createElement('tr');
-          var tdThumb=document.createElement('td'); tdThumb.className='t-thumb';
-          if(it.img){
-            var w=document.createElement('span'); w.className='t-photo-wrap';
-            var im=document.createElement('img'); im.className='t-photo'; im.src=it.img; im.alt=''; w.appendChild(im); tdThumb.appendChild(w);
-          } else {
-            var dot=document.createElement('span'); dot.className='t-dot'; dot.style.background=it.color||'#c9c9ce'; tdThumb.appendChild(dot);
-          }
-          tr.appendChild(tdThumb);
-          var tdName=document.createElement('td'); tdName.className='t-name';
-          var label=qtyOf(it)>1 ? it.name+' ×'+qtyOf(it) : it.name;
-          if(it.link){ var a=document.createElement('a'); a.href=it.link; a.target='_blank'; a.rel='noopener'; a.textContent=label; a.style.color='inherit'; tdName.appendChild(a); } else { tdName.textContent=label; }
-          if(it.type){ var ty=document.createElement('div'); ty.className='t-type'; ty.textContent=it.type; tdName.appendChild(ty); }
-          tr.appendChild(tdName);
-          var tdSec=document.createElement('td'); tdSec.className='t-sec'; tdSec.textContent=it.section==='have' ? 'Have' : 'To buy'; tr.appendChild(tdSec);
-          var tdPrice=document.createElement('td'); tdPrice.className='t-price'; tdPrice.textContent=(it.section==='buy' && typeof it.price==='number') ? money(it.price*qtyOf(it)) : '—'; tr.appendChild(tdPrice);
-          var tdTime=document.createElement('td'); tdTime.className='t-time'; tdTime.textContent='≈'+(HOURS_PER_ROLL*qtyOf(it))+'h'; tr.appendChild(tdTime);
-          tbody.appendChild(tr);
+        ['have','buy'].forEach(function(sec){
+          var list=byCategory(state.items.filter(function(i){return i.section===sec;}));
+          var lastCat=null;
+          list.forEach(function(it){
+            var cat=categoryOf(it);
+            if(cat!==lastCat){
+              lastCat=cat;
+              var hr=document.createElement('tr'); hr.className='t-cat';
+              var hd=document.createElement('td'); hd.colSpan=5; hd.textContent=cat; hr.appendChild(hd); tbody.appendChild(hr);
+            }
+            var tr=document.createElement('tr');
+            var tdThumb=document.createElement('td'); tdThumb.className='t-thumb';
+            if(it.img){
+              var w=document.createElement('span'); w.className='t-photo-wrap';
+              var im=document.createElement('img'); im.className='t-photo'; im.src=it.img; im.alt=''; w.appendChild(im); tdThumb.appendChild(w);
+            } else {
+              var dot=document.createElement('span'); dot.className='t-dot'; dot.style.background=it.color||'#c9c9ce'; tdThumb.appendChild(dot);
+            }
+            tr.appendChild(tdThumb);
+            var tdName=document.createElement('td'); tdName.className='t-name';
+            var info=displayInfo(it);
+            var label=qtyOf(it)>1 ? info.name+' ×'+qtyOf(it) : info.name;
+            if(it.link){ var a=document.createElement('a'); a.href=it.link; a.target='_blank'; a.rel='noopener'; a.textContent=label; a.style.color='inherit'; tdName.appendChild(a); } else { tdName.textContent=label; }
+            var typeText=it.type || info.note;
+            if(typeText){ var ty=document.createElement('div'); ty.className='t-type'; ty.textContent=typeText; tdName.appendChild(ty); }
+            tr.appendChild(tdName);
+            var tdSec=document.createElement('td'); tdSec.className='t-sec'; tdSec.textContent=it.section==='have' ? 'Have' : 'To buy'; tr.appendChild(tdSec);
+            var tdPrice=document.createElement('td'); tdPrice.className='t-price'; tdPrice.textContent=(it.section==='buy' && typeof it.price==='number') ? money(it.price*qtyOf(it)) : '—'; tr.appendChild(tdPrice);
+            var tdTime=document.createElement('td'); tdTime.className='t-time'; tdTime.textContent='≈'+(HOURS_PER_ROLL*qtyOf(it))+'h'; tr.appendChild(tdTime);
+            tbody.appendChild(tr);
+          });
         });
       }
       function applyView(){
@@ -439,8 +490,8 @@
         if(slider && Number(slider.value)!==state.swatchSize) slider.value=String(state.swatchSize);
       }
       function render(){
-        var have=renderSection('have-grid','have');
-        var buy=renderSection('buy-grid','buy');
+        var have=renderSection('have-groups','have');
+        var buy=renderSection('buy-groups','buy');
         renderTable();
         applyView();
         applySwatchSize();
