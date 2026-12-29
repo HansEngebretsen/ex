@@ -12,6 +12,7 @@
     </style>
     <style>
       :root {
+        --swatch-scale: 0.65;
         --bg: #ffffff;
         --ink: #1c1c1e;
         --muted: #6e6e73;
@@ -82,9 +83,9 @@
       .card { position: relative; min-width: 0; }
       a.item { display: block; color: inherit; text-decoration: none; }
       a.item:hover .name { text-decoration: underline; }
-      .photo-wrap { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; background: #fff; }
+      .photo-wrap { display: block; width: calc(100% * var(--swatch-scale)); aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; background: #fff; }
       .photo { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.9); }
-      .swatch { aspect-ratio: 1 / 1; border-radius: 50%; border: 1px solid var(--swatch-border); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: rgba(255,255,255,.85); }
+      .swatch { width: calc(100% * var(--swatch-scale)); aspect-ratio: 1 / 1; border-radius: 50%; border: 1px solid var(--swatch-border); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: rgba(255,255,255,.85); }
       .name { margin-top: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.25; }
       .meta { font-size: 11.5px; color: var(--muted); line-height: 1.3; margin-top: 1px; }
       .remove-btn { position: absolute; top: 0; right: 4px; z-index: 3; width: 30px; height: 30px; min-height: 30px; padding: 0; border: none; background: none; box-shadow: none; color: var(--ink); font-size: 23px; font-weight: 600; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg); opacity: 0; pointer-events: none; }
@@ -121,6 +122,10 @@
       .edit-indicator[hidden] { display: none; }
       .top-right { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
       .top-actions[hidden] { display: none; }
+      .size-control { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .size-control label { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1; white-space: nowrap; }
+      .size-control input[type="range"] { width: 88px; min-height: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--ink); cursor: pointer; background: transparent; border: none; }
+      @media (max-width: 640px) { .size-control input[type="range"] { width: 64px; } .top-right { flex-wrap: wrap; justify-content: flex-end; } .topbar { flex-wrap: wrap; } }
       .view-toggle { display: flex; border: 1px solid var(--hairline); border-radius: 999px; overflow: hidden; }
       .vt-btn { border: none; background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 14px; min-height: 38px; cursor: pointer; }
       .vt-btn + .vt-btn { border-left: 1px solid var(--hairline); }
@@ -135,11 +140,11 @@
       .inv-table .t-type { font-weight: 400; color: var(--muted); font-size: 12px; }
       .inv-table .t-sec, .inv-table .t-price, .inv-table .t-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
       .inv-table .t-sec { color: var(--muted); }
-      .t-thumb { width: 34px; }
-      .t-photo-wrap { display: block; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: #fff; flex-shrink: 0; }
+      .t-thumb { width: calc(30px * var(--swatch-scale) + 4px); }
+      .t-photo-wrap { display: block; width: calc(30px * var(--swatch-scale)); height: calc(30px * var(--swatch-scale)); min-width: 10px; min-height: 10px; border-radius: 50%; overflow: hidden; background: #fff; flex-shrink: 0; }
       .t-photo { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.9); }
-      .t-dot { display: block; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--swatch-border); }
-      @media (max-width: 640px) { .inv-table td, .inv-table th { padding-right: 5px; font-size: 12.5px; } .t-thumb { width: 28px; } .t-photo-wrap, .t-dot { width: 24px; height: 24px; } }
+      .t-dot { display: block; width: calc(30px * var(--swatch-scale)); height: calc(30px * var(--swatch-scale)); min-width: 10px; min-height: 10px; border-radius: 50%; border: 1px solid var(--swatch-border); }
+      @media (max-width: 640px) { .inv-table td, .inv-table th { padding-right: 5px; font-size: 12.5px; } .t-thumb { width: calc(24px * var(--swatch-scale) + 4px); } .t-photo-wrap, .t-dot { width: calc(24px * var(--swatch-scale)); height: calc(24px * var(--swatch-scale)); } }
 
       /* Project thumbnails */
       .project-thumb, .project-thumb-spacer { width: 64px; height: 64px; flex-shrink: 0; }
@@ -156,6 +161,10 @@
           <span class="edit-indicator" id="edit-indicator" hidden>Edit mode — press E to exit</span>
         </div>
         <div class="top-right">
+          <div class="size-control">
+            <label for="size-slider">Size</label>
+            <input type="range" id="size-slider" min="25" max="100" step="1" value="65" aria-label="Swatch size" />
+          </div>
           <div class="view-toggle" role="group" aria-label="Inventory view">
             <button type="button" class="vt-btn" id="view-grid-btn" aria-pressed="true">Grid</button>
             <button type="button" class="vt-btn" id="view-table-btn" aria-pressed="false">Table</button>
@@ -329,16 +338,18 @@
       function qtyOf(it){ return typeof it.qty==='number' && it.qty>1 ? it.qty : 1; }
       function rollCount(list){ var n=0; list.forEach(function(i){ n+=qtyOf(i); }); return n; }
       function withoutSpool(list){ return list.filter(function(i){ return i.id!=='buy-reusable-spool'; }); }
+      var DEFAULT_SWATCH_SIZE = 65;
+      function validSwatchSize(v){ var n=Number(v); if(!isFinite(n)) return DEFAULT_SWATCH_SIZE; return Math.min(100, Math.max(25, Math.round(n))); }
       function loadState(){
         try{
           var raw=localStorage.getItem(STORAGE_KEY);
-          if(raw){ var p=JSON.parse(raw); if(p && Array.isArray(p.items)) return { items: withoutSpool(p.items), deleted: Array.isArray(p.deleted) ? p.deleted : [], view: p.view==='table' ? 'table' : 'grid' }; }
+          if(raw){ var p=JSON.parse(raw); if(p && Array.isArray(p.items)) return { items: withoutSpool(p.items), deleted: Array.isArray(p.deleted) ? p.deleted : [], view: p.view==='table' ? 'table' : 'grid', swatchSize: (typeof p.swatchSize==='number' ? validSwatchSize(p.swatchSize) : DEFAULT_SWATCH_SIZE) }; }
         }catch(e){}
         try{
           var old=localStorage.getItem(OLD_STORAGE_KEY);
-          if(old){ var arr=JSON.parse(old); if(Array.isArray(arr)) return { items: withoutSpool(arr), deleted: [], view: 'grid' }; }
+          if(old){ var arr=JSON.parse(old); if(Array.isArray(arr)) return { items: withoutSpool(arr), deleted: [], view: 'grid', swatchSize: DEFAULT_SWATCH_SIZE }; }
         }catch(e){}
-        return { items: cloneDefaults(), deleted: [], view: 'grid' };
+        return { items: cloneDefaults(), deleted: [], view: 'grid', swatchSize: DEFAULT_SWATCH_SIZE };
       }
       function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
       var state = loadState();
@@ -415,11 +426,18 @@
         document.getElementById('view-grid-btn').setAttribute('aria-pressed', table ? 'false' : 'true');
         document.getElementById('view-table-btn').setAttribute('aria-pressed', table ? 'true' : 'false');
       }
+      function applySwatchSize(){
+        if(typeof state.swatchSize!=='number') state.swatchSize = DEFAULT_SWATCH_SIZE;
+        document.documentElement.style.setProperty('--swatch-scale', String(state.swatchSize/100));
+        var slider=document.getElementById('size-slider');
+        if(slider && Number(slider.value)!==state.swatchSize) slider.value=String(state.swatchSize);
+      }
       function render(){
         var have=renderSection('have-grid','have');
         var buy=renderSection('buy-grid','buy');
         renderTable();
         applyView();
+        applySwatchSize();
         var haveN=rollCount(have), buyN=rollCount(buy), total=haveN+buyN;
         document.getElementById('stat-have').textContent=haveN;
         document.getElementById('stat-buy').textContent=buyN;
@@ -497,7 +515,7 @@
       });
 
       document.getElementById('reset-btn').addEventListener('click',function(){
-        state={ items: cloneDefaults(), deleted: [], view: state.view };
+        state={ items: cloneDefaults(), deleted: [], view: state.view, swatchSize: (typeof state.swatchSize==='number' ? state.swatchSize : DEFAULT_SWATCH_SIZE) };
         try{ localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(OLD_STORAGE_KEY); }catch(e){}
         saveState(); render();
         showNote('Reset to the original list.');
@@ -520,6 +538,15 @@
         setEditMode(!editMode);
       });
 
+      var sizeSlider=document.getElementById('size-slider');
+      if(sizeSlider){
+        sizeSlider.value=String(typeof state.swatchSize==='number' ? state.swatchSize : DEFAULT_SWATCH_SIZE);
+        sizeSlider.addEventListener('input',function(){
+          state.swatchSize=validSwatchSize(sizeSlider.value);
+          applySwatchSize();
+          saveState();
+        });
+      }
       document.getElementById('view-grid-btn').addEventListener('click',function(){
         if(state.view!=='grid'){ state.view='grid'; saveState(); applyView(); }
       });
