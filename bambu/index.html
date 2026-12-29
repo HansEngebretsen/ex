@@ -350,14 +350,41 @@
       function withoutSpool(list){ return list.filter(function(i){ return i.id!=='buy-reusable-spool'; }); }
       var DEFAULT_SWATCH_SIZE = 65;
       function validSwatchSize(v){ var n=Number(v); if(!isFinite(n)) return DEFAULT_SWATCH_SIZE; return Math.min(100, Math.max(25, Math.round(n))); }
+      function sparkleOnyxDefault(){
+        for(var i=0;i<DEFAULT_ITEMS.length;i++){ if(DEFAULT_ITEMS[i].id==='have-sparkle-onyxblack') return JSON.parse(JSON.stringify(DEFAULT_ITEMS[i])); }
+        return null;
+      }
+      function isLegacyBlackEntry(it){
+        if(!it) return false;
+        var name=(typeof it.name==='string' ? it.name : '').trim().toLowerCase();
+        if(name==='black (extra roll)') return true;
+        var meta=[it.type, it.meta].filter(function(v){ return typeof v==='string'; }).join(' ').toLowerCase();
+        if(meta.indexOf('type unconfirmed')!==-1) return true;
+        return false;
+      }
+      function migrateLegacyBlack(items){
+        var repl=sparkleOnyxDefault();
+        if(!repl) return { items: items, changed: false };
+        var hasExistingSparkle=items.some(function(it){ return !isLegacyBlackEntry(it) && it.id==='have-sparkle-onyxblack'; });
+        var changed=false;
+        var out=items.map(function(it, idx){
+          if(!isLegacyBlackEntry(it)) return it;
+          changed=true;
+          var copy=JSON.parse(JSON.stringify(repl));
+          if(hasExistingSparkle) copy.id='have-sparkle-onyxblack-migrated-'+idx;
+          if(typeof it.qty==='number' && it.qty>1) copy.qty=it.qty;
+          return copy;
+        });
+        return { items: out, changed: changed };
+      }
       function loadState(){
         try{
           var raw=localStorage.getItem(STORAGE_KEY);
-          if(raw){ var p=JSON.parse(raw); if(p && Array.isArray(p.items)) return { items: withoutSpool(p.items), deleted: Array.isArray(p.deleted) ? p.deleted : [], view: p.view==='table' ? 'table' : 'grid', swatchSize: (typeof p.swatchSize==='number' ? validSwatchSize(p.swatchSize) : DEFAULT_SWATCH_SIZE) }; }
+          if(raw){ var p=JSON.parse(raw); if(p && Array.isArray(p.items)){ var loaded={ items: withoutSpool(p.items), deleted: Array.isArray(p.deleted) ? p.deleted : [], view: p.view==='table' ? 'table' : 'grid', swatchSize: (typeof p.swatchSize==='number' ? validSwatchSize(p.swatchSize) : DEFAULT_SWATCH_SIZE) }; var mig=migrateLegacyBlack(loaded.items); if(mig.changed){ loaded.items=mig.items; try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); }catch(e2){} } return loaded; } }
         }catch(e){}
         try{
           var old=localStorage.getItem(OLD_STORAGE_KEY);
-          if(old){ var arr=JSON.parse(old); if(Array.isArray(arr)) return { items: withoutSpool(arr), deleted: [], view: 'grid', swatchSize: DEFAULT_SWATCH_SIZE }; }
+          if(old){ var arr=JSON.parse(old); if(Array.isArray(arr)){ var oldItems=withoutSpool(arr); var migOld=migrateLegacyBlack(oldItems); var oldState={ items: migOld.items, deleted: [], view: 'grid', swatchSize: DEFAULT_SWATCH_SIZE }; if(migOld.changed){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(oldState)); }catch(e3){} } return oldState; } }
         }catch(e){}
         return { items: cloneDefaults(), deleted: [], view: 'grid', swatchSize: DEFAULT_SWATCH_SIZE };
       }
