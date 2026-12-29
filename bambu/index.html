@@ -20,6 +20,10 @@
         --field-bg: #ffffff;
         --btn-bg: #1c1c1e;
         --btn-ink: #ffffff;
+        --tag-covered-bg: #e6f4ea;
+        --tag-covered-ink: #137333;
+        --tag-gap-bg: #fce8e6;
+        --tag-gap-ink: #a50e0e;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -31,6 +35,10 @@
           --field-bg: #1e1e21;
           --btn-bg: #f2f2f5;
           --btn-ink: #131315;
+          --tag-covered-bg: #1e3a2a;
+          --tag-covered-ink: #81c995;
+          --tag-gap-bg: #3c1f1e;
+          --tag-gap-ink: #f28b82;
         }
       }
       * { box-sizing: border-box; }
@@ -75,6 +83,18 @@
       .add-btn { grid-column: 1 / -1; justify-self: start; background: var(--btn-bg); color: var(--btn-ink); border: 1px solid var(--btn-bg); border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: 600; cursor: pointer; min-height: 42px; }
       .reset-row { margin-top: 28px; }
       .reset-link { background: none; border: none; padding: 0; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; min-height: auto; }
+      .projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+      .project { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+      .project-info { min-width: 0; }
+      .project-name { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+      a.project-name { text-decoration: none; }
+      a.project-name:hover { text-decoration: underline; }
+      .project-for { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+      .project-note { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+      .tag { flex-shrink: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; line-height: 1.3; margin-top: 1px; }
+      .tag-covered { background: var(--tag-covered-bg); color: var(--tag-covered-ink); }
+      .tag-gap { background: var(--tag-gap-bg); color: var(--tag-gap-ink); }
+      @media (max-width: 640px) { .project { gap: 12px; } }
     </style>
   </head>
   <body>
@@ -87,6 +107,81 @@
         <h2 id="buy-heading">Intend to buy</h2>
         <ul class="grid" id="buy-grid"></ul>
         <footer class="totals" id="totals"></footer>
+      </section>
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects hit list</h2>
+        <ul class="projects">
+          <li class="project">
+            <div class="project-info">
+              <a class="project-name" href="https://makerworld.com/en/models/2818739-yoto-mini-bedside-stand-with-card-storage" target="_blank" rel="noopener">Yoto Mini Bedside Stand with Card Storage</a> <span class="project-for">— for Bart</span>
+              <div class="project-note">Green + Pumpkin Orange</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <a class="project-name" href="https://makerworld.com/en/models/3878970-yoto-player-dock-wireless-charger-compatible" target="_blank" rel="noopener">Yoto Dock — Wireless Charging</a> <span class="project-for">— for Annie</span>
+              <div class="project-note">Sakura Pink</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <a class="project-name" href="https://makerworld.com/en/models/1163202-little-tikes-story-dream-shelf" target="_blank" rel="noopener">Little Tikes Story Dream Shelf</a> <span class="project-for">— for Otto</span>
+              <div class="project-note">White / Beige</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <a class="project-name" href="https://makerworld.com/en/models/3169530-hoodie-desk-goose-gear" target="_blank" rel="noopener">Desktop Goose + Hoodie Desk Goose Gear</a>
+              <div class="project-note">Hoodie sky blue (Silk+ Baby Blue, spool only) not in order</div>
+            </div>
+            <span class="tag tag-gap">Gap</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <a class="project-name" href="https://www.etsy.com/listing/4632113194/pasta-play-set-stl-pretend-play-food" target="_blank" rel="noopener">Pasta play set (rotini, tomatoes, sauce)</a>
+              <div class="project-note">Beige + Basic Red · STL purchase undecided</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <a class="project-name" href="https://makerworld.com/en/models/3920978-crack-open-play-egg-no-magnets-no-ams" target="_blank" rel="noopener">Crack-Open Play Egg</a>
+              <div class="project-note">White + Tough+ Yellow</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <span class="project-name">Green dragons</span>
+              <div class="project-note">Bambu Green</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <span class="project-name">Grey bike</span>
+              <div class="project-note">Matte Ash Gray / Tough+ Gray</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <span class="project-name">Helmet holder</span>
+              <div class="project-note">PETG / Tough+</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+          <li class="project">
+            <div class="project-info">
+              <span class="project-name">Red play stuff</span>
+              <div class="project-note">Basic Red</div>
+            </div>
+            <span class="tag tag-covered">Covered</span>
+          </li>
+        </ul>
       </section>
       <section aria-labelledby="send-heading">
         <h2 id="send-heading">Send it back to Muse</h2>
